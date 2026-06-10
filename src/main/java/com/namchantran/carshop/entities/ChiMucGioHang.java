@@ -8,18 +8,19 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 
 @Entity
+@SuppressWarnings({"unused", "JpaDataSourceORMInspection"})
 public class ChiMucGioHang {
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private long id;
-	
+
 	@ManyToOne
 	@JoinColumn(name = "ma_san_pham")
 	private SanPham sanPham;
-	
-	private int so_luong;
-	
+
+	private int soLuong;
+
 	@ManyToOne
 	@JoinColumn(name = "ma_gio_hang")
 	private GioHang gioHang;
@@ -32,7 +33,6 @@ public class ChiMucGioHang {
 		this.id = id;
 	}
 
-
 	public SanPham getSanPham() {
 		return sanPham;
 	}
@@ -41,12 +41,12 @@ public class ChiMucGioHang {
 		this.sanPham = sanPham;
 	}
 
-	public int getSo_luong() {
-		return so_luong;
+	public int getSoLuong() {
+		return soLuong;
 	}
 
-	public void setSo_luong(int so_luong) {
-		this.so_luong = so_luong;
+	public void setSoLuong(int soLuong) {
+		this.soLuong = soLuong;
 	}
 
 	public GioHang getGioHang() {
@@ -56,8 +56,4 @@ public class ChiMucGioHang {
 	public void setGioHang(GioHang gioHang) {
 		this.gioHang = gioHang;
 	}
-
-	
-	
-
 }

@@ -44,8 +44,8 @@ public class DonHangApi {
 		object.setTrangThaiDon(trangThai);
 		object.setTuNgay(tuNgay);
 
-		// Page trong Spring Data JPA bắt đầu từ số 0 nên cần (page - 1)
-		return donHangService.getAllDonHangByFilter(object, page - 1);
+		// DonHangServiceImpl đã xử lý page - 1 nên ở đây chỉ cần truyền page
+		return donHangService.getAllDonHangByFilter(object, page);
 	}
 
 	// Lấy thông tin một đơn hàng cụ thể theo ID

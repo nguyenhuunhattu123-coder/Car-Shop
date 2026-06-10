@@ -8,14 +8,16 @@ import javax.persistence.JoinColumn;
 import javax.persistence.OneToOne;
 
 @Entity
+@SuppressWarnings({"unused", "JpaDataSourceORMInspection"})
 public class GioHang {
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private long id;
-	
-	private String tong_tien;
-	
+
+
+	private String tongTien;
+
 	@OneToOne
 	@JoinColumn(name = "ma_nguoi_dung")
 	private NguoiDung nguoiDung;
@@ -28,12 +30,13 @@ public class GioHang {
 		this.id = id;
 	}
 
-	public String getTong_tien() {
-		return tong_tien;
+	// FIX: Cập nhật lại Getter/Setter theo biến mới đặt chuẩn
+	public String getTongTien() {
+		return tongTien;
 	}
 
-	public void setTong_tien(String tong_tien) {
-		this.tong_tien = tong_tien;
+	public void setTongTien(String tongTien) {
+		this.tongTien = tongTien;
 	}
 
 	public NguoiDung getNguoiDung() {
@@ -43,5 +46,4 @@ public class GioHang {
 	public void setNguoiDung(NguoiDung nguoiDung) {
 		this.nguoiDung = nguoiDung;
 	}
-	
 }

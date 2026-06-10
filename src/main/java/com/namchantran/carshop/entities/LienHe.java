@@ -14,6 +14,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 @Entity
+@SuppressWarnings({"unused", "JpaDataSourceORMInspection"})
 public class LienHe {
 
 	@Id
@@ -35,7 +36,7 @@ public class LienHe {
 	private Date ngayTraLoi;
 
 	private String trangThai;
-	
+
 	@ManyToOne
 	@JoinColumn(name = "ma_nguoi_tra_loi")
 	private NguoiDung nguoiTraLoi;

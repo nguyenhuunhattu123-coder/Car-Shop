@@ -186,9 +186,9 @@ $(document).ready(function() {
 
 				if(check){
 					chiTietRow += '<td>' + chiTiet.soLuongNhanHang + '</td>';
-					sum += chiTiet.donGia * chiTiet.soLuongNhanHang;
+					sum += (chiTiet.donGia / chiTiet.soLuongDat) * chiTiet.soLuongNhanHang;
 				} else {
-	                sum += chiTiet.donGia * chiTiet.soLuongDat;
+	                sum += chiTiet.donGia;
 				}
 	             
 				$('.chiTietTable tbody').append(chiTietRow);
@@ -217,11 +217,11 @@ $(document).ready(function() {
 			  
 				if(check){
 					$.each(donHang.danhSachChiTiet, function(i, chiTiet){
-						sum += chiTiet.donGia * chiTiet.soLuongNhanHang;
+						sum += chiTiet.donGia;
 					});
 				} else {
 					$.each(donHang.danhSachChiTiet, function(i, chiTiet){
-						sum += chiTiet.donGia * chiTiet.soLuongDat;
+						sum += chiTiet.donGia;
 					});
 				}	  
 				
@@ -276,7 +276,7 @@ $(document).ready(function() {
 	    	  });		
 			var sum = 0;
 			$.each(donHang.danhSachChiTiet, function(i, chiTiet){
-				sum += chiTiet.donGia * chiTiet.soLuongNhanHang;
+				sum += (chiTiet.donGia / chiTiet.soLuongDat) * chiTiet.soLuongNhanHang;
 			});
 			$("#tongTienXacNhan").text("Tổng : "+ sum);
 		});

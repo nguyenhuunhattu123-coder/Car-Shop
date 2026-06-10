@@ -59,6 +59,7 @@
 					</tr>
 
 					<c:forEach var="donHang" items="${list}" varStatus="loop">
+						<c:set var="tongGiaTri" value="0" />
 						<tr style="text-align: center;">
 							<td>${donHang.id}</td>
 							<td>${donHang.ngayDatHang}</td>

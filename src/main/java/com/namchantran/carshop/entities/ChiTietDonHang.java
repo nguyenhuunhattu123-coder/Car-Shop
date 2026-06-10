@@ -11,18 +11,21 @@ import javax.persistence.OneToOne;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
+@SuppressWarnings({"unused", "JpaDataSourceORMInspection"})
 public class ChiTietDonHang {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private long id;
-	
+
 	@OneToOne
 	@JoinColumn(name="ma_san_pham")
 	private SanPham sanPham;
+
 	private long donGia;
+
 	private int soLuongDat;
-	
+
 	private int soLuongNhanHang;
 
 	@ManyToOne
@@ -69,8 +72,7 @@ public class ChiTietDonHang {
 	public void setDonHang(DonHang donHang) {
 		this.donHang = donHang;
 	}
-	
-	
+
 	public int getSoLuongNhanHang() {
 		return soLuongNhanHang;
 	}
@@ -78,5 +80,4 @@ public class ChiTietDonHang {
 	public void setSoLuongNhanHang(int soLuongNhanHang) {
 		this.soLuongNhanHang = soLuongNhanHang;
 	}
-
 }

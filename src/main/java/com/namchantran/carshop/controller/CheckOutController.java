@@ -37,20 +37,27 @@ import com.namchantran.carshop.service.SanPhamService;
 
 @Controller
 @SessionAttributes("loggedInUser")
+@SuppressWarnings({"SpringMVCViewInspection", "DuplicatedCode", "SpellCheckingInspection", "unused"})
 public class CheckOutController {
 
+	private final SanPhamService sanPhamService;
+	private final NguoiDungService nguoiDungService;
+	private final GioHangService gioHangService;
+	private final ChiMucGioHangService chiMucGioHangService;
+	private final DonHangService donHangService;
+	private final ChiTietDonHangService chiTietDonHangService;
+
 	@Autowired
-	private SanPhamService sanPhamService;
-	@Autowired
-	private NguoiDungService nguoiDungService;
-	@Autowired
-	private GioHangService gioHangService;
-	@Autowired
-	private ChiMucGioHangService chiMucGioHangService;
-	@Autowired
-	private DonHangService donHangService;
-	@Autowired
-	private ChiTietDonHangService chiTietDonHangService;
+	public CheckOutController(SanPhamService sanPhamService, NguoiDungService nguoiDungService,
+	                          GioHangService gioHangService, ChiMucGioHangService chiMucGioHangService,
+	                          DonHangService donHangService, ChiTietDonHangService chiTietDonHangService) {
+		this.sanPhamService = sanPhamService;
+		this.nguoiDungService = nguoiDungService;
+		this.gioHangService = gioHangService;
+		this.chiMucGioHangService = chiMucGioHangService;
+		this.donHangService = donHangService;
+		this.chiTietDonHangService = chiTietDonHangService;
+	}
 
 	@ModelAttribute("loggedInUser")
 	public NguoiDung loggedInUser() {
@@ -72,18 +79,17 @@ public class CheckOutController {
 	public String checkoutPage(HttpServletRequest res, Model model) {
 		NguoiDung currentUser = getSessionUser(res);
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		Map<Long, String> quanity = new HashMap<Long, String>();
-		List<SanPham> listsp = new ArrayList<SanPham>();
+		Map<Long, String> quanity = new HashMap<>();
+		List<SanPham> listsp = new ArrayList<>();
 
-		// FIX LỖI: Kiểm tra trạng thái anonymous an toàn
 		if (auth == null || !auth.isAuthenticated() || auth.getName().equals("anonymousUser") || currentUser == null) {
-			Cookie cl[] = res.getCookies();
-			Set<Long> idList = new HashSet<Long>();
-			if (cl != null) { // FIX LỖI: Check null cookie
-				for (int i = 0; i < cl.length; i++) {
-					if (cl[i].getName().matches("[0-9]+")) {
-						idList.add(Long.parseLong(cl[i].getName()));
-						quanity.put(Long.parseLong(cl[i].getName()), cl[i].getValue());
+			Cookie[] cl = res.getCookies();
+			Set<Long> idList = new HashSet<>();
+			if (cl != null) {
+				for (Cookie cookie : cl) {
+					if (cookie.getName().matches("[0-9]+")) {
+						idList.add(Long.parseLong(cookie.getName()));
+						quanity.put(Long.parseLong(cookie.getName()), cookie.getValue());
 					}
 				}
 			}
@@ -97,7 +103,7 @@ public class CheckOutController {
 				if (listchimuc != null) {
 					for (ChiMucGioHang c : listchimuc) {
 						listsp.add(c.getSanPham());
-						quanity.put(c.getSanPham().getId(), Integer.toString(c.getSo_luong()));
+						quanity.put(c.getSanPham().getId(), Integer.toString(c.getSoLuong()));
 					}
 				}
 			}
@@ -118,20 +124,19 @@ public class CheckOutController {
 
 		NguoiDung currentUser = getSessionUser(req);
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		Map<Long, String> quanity = new HashMap<Long, String>();
-		List<SanPham> listsp = new ArrayList<SanPham>();
-		List<ChiTietDonHang> listDetailDH = new ArrayList<ChiTietDonHang>();
+		Map<Long, String> quanity = new HashMap<>();
+		List<SanPham> listsp = new ArrayList<>();
+		List<ChiTietDonHang> listDetailDH = new ArrayList<>();
 
-		// FIX LỖI: Đồng bộ kiểm tra đăng nhập chặt chẽ tại luồng Post dữ liệu đặt hàng
 		if (auth == null || !auth.isAuthenticated() || auth.getName().equals("anonymousUser") || currentUser == null) {
 			DonHang d = donHangService.save(donhang);
-			Cookie cl[] = req.getCookies();
-			Set<Long> idList = new HashSet<Long>();
+			Cookie[] cl = req.getCookies();
+			Set<Long> idList = new HashSet<>();
 			if (cl != null) {
-				for (int i = 0; i < cl.length; i++) {
-					if (cl[i].getName().matches("[0-9]+")) {
-						idList.add(Long.parseLong(cl[i].getName()));
-						quanity.put(Long.parseLong(cl[i].getName()), cl[i].getValue());
+				for (Cookie cookie : cl) {
+					if (cookie.getName().matches("[0-9]+")) {
+						idList.add(Long.parseLong(cookie.getName()));
+						quanity.put(Long.parseLong(cookie.getName()), cookie.getValue());
 					}
 				}
 			}
@@ -155,13 +160,13 @@ public class CheckOutController {
 				for (ChiMucGioHang c : listchimuc) {
 					ChiTietDonHang detailDH = new ChiTietDonHang();
 					detailDH.setSanPham(c.getSanPham());
-					detailDH.setDonGia(c.getSo_luong() * c.getSanPham().getDonGia());
-					detailDH.setSoLuongDat(c.getSo_luong());
+					detailDH.setDonGia((long) c.getSoLuong() * c.getSanPham().getDonGia());
+					detailDH.setSoLuongDat(c.getSoLuong());
 					detailDH.setDonHang(d);
 					listDetailDH.add(detailDH);
 
 					listsp.add(c.getSanPham());
-					quanity.put(c.getSanPham().getId(), Integer.toString(c.getSo_luong()));
+					quanity.put(c.getSanPham().getId(), Integer.toString(c.getSoLuong()));
 				}
 			}
 		}
@@ -182,14 +187,13 @@ public class CheckOutController {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
 		if (auth == null || !auth.isAuthenticated() || auth.getName().equals("anonymousUser") || currentUser == null) {
-			Cookie clientCookies[] = request.getCookies();
+			Cookie[] clientCookies = request.getCookies();
 			if (clientCookies != null) {
-				for (int i = 0; i < clientCookies.length; i++) {
-					if (clientCookies[i].getName().matches("[0-9]+")) {
-						clientCookies[i].setMaxAge(0);
-						// FIX LỖI: Lấy động context path của ứng dụng thay vì hardcode giá trị "/carshop"
-						clientCookies[i].setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath());
-						response.addCookie(clientCookies[i]);
+				for (Cookie cookie : clientCookies) {
+					if (cookie.getName().matches("[0-9]+")) {
+						cookie.setMaxAge(0);
+						cookie.setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath());
+						response.addCookie(cookie);
 					}
 				}
 			}

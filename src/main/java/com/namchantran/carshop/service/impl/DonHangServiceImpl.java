@@ -12,18 +12,31 @@ import org.springframework.stereotype.Service;
 import com.namchantran.carshop.dto.SearchDonHangObject;
 import com.namchantran.carshop.entities.DonHang;
 import com.namchantran.carshop.entities.NguoiDung;
-import com.namchantran.carshop.entities.QDonHang;
 import com.namchantran.carshop.repository.DonHangRepository;
 import com.namchantran.carshop.service.DonHangService;
 import com.querydsl.core.BooleanBuilder;
 
+// DÒNG ĐÃ ĐƯỢC BỔ SUNG ĐỂ SỬA LỖI BIÊN DỊCH
+import com.namchantran.carshop.entities.QDonHang;
+
 @Service
 public class DonHangServiceImpl implements DonHangService {
 
+	// Thay thế Field Injection bằng Constructor Injection chuẩn chỉnh
+	private final DonHangRepository donHangRepo;
+
 	@Autowired
-	private DonHangRepository donHangRepo;
+	public DonHangServiceImpl(DonHangRepository donHangRepo) {
+		this.donHangRepo = donHangRepo;
+	}
+
+	// Helper kiểm tra chuỗi an toàn chống NullPointerException
+	private boolean hasValue(String s) {
+		return s != null && !s.isEmpty();
+	}
 
 	@Override
+	@org.springframework.transaction.annotation.Transactional
 	public Page<DonHang> getAllDonHangByFilter(SearchDonHangObject object, int page) throws ParseException {
 		BooleanBuilder builder = new BooleanBuilder();
 
@@ -32,31 +45,43 @@ public class DonHangServiceImpl implements DonHangService {
 		String denNgay = object.getDenNgay();
 		SimpleDateFormat formatDate = new SimpleDateFormat("dd-MM-yyyy");
 
-		if (!trangThaiDon.equals("")) {
+		if (hasValue(trangThaiDon)) {
 			builder.and(QDonHang.donHang.trangThaiDonHang.eq(trangThaiDon));
 		}
 
-		if (!tuNgay.equals("") && tuNgay != null) {
-			if (trangThaiDon.equals("") || trangThaiDon.equals("Đang chờ giao") || trangThaiDon.equals("Đã hủy")) {
+		if (hasValue(tuNgay)) {
+			if (!hasValue(trangThaiDon) || "Đang chờ giao".equals(trangThaiDon) || "Đã hủy".equals(trangThaiDon)) {
 				builder.and(QDonHang.donHang.ngayDatHang.goe(formatDate.parse(tuNgay)));
-			} else if (trangThaiDon.equals("Đang giao")) {
+			} else if ("Đang giao".equals(trangThaiDon)) {
 				builder.and(QDonHang.donHang.ngayGiaoHang.goe(formatDate.parse(tuNgay)));
 			} else { // hoàn thành
 				builder.and(QDonHang.donHang.ngayNhanHang.goe(formatDate.parse(tuNgay)));
 			}
 		}
 
-		if (!denNgay.equals("") && denNgay != null) {
-			if (trangThaiDon.equals("") || trangThaiDon.equals("Đang chờ giao") || trangThaiDon.equals("Đã hủy")) {
+		if (hasValue(denNgay)) {
+			if (!hasValue(trangThaiDon) || "Đang chờ giao".equals(trangThaiDon) || "Đã hủy".equals(trangThaiDon)) {
 				builder.and(QDonHang.donHang.ngayDatHang.loe(formatDate.parse(denNgay)));
-			} else if (trangThaiDon.equals("Đang giao")) {
+			} else if ("Đang giao".equals(trangThaiDon)) {
 				builder.and(QDonHang.donHang.ngayGiaoHang.loe(formatDate.parse(denNgay)));
 			} else { // hoàn thành
 				builder.and(QDonHang.donHang.ngayNhanHang.loe(formatDate.parse(denNgay)));
 			}
 		}
 
-		return donHangRepo.findAll(builder, PageRequest.of(page - 1, 6));
+		Page<DonHang> pageResult = donHangRepo.findAll(builder, PageRequest.of(page - 1, 6));
+		for (DonHang dh : pageResult) {
+			if (dh.getDanhSachChiTiet() != null) {
+				dh.getDanhSachChiTiet().size(); // Khởi tạo Lazy collection
+			}
+			if (dh.getNguoiDat() != null && dh.getNguoiDat().getVaiTro() != null) {
+				dh.getNguoiDat().getVaiTro().size();
+			}
+			if (dh.getShipper() != null && dh.getShipper().getVaiTro() != null) {
+				dh.getShipper().getVaiTro().size();
+			}
+		}
+		return pageResult;
 	}
 
 	@Override
@@ -65,8 +90,19 @@ public class DonHangServiceImpl implements DonHangService {
 	}
 
 	@Override
+	@org.springframework.transaction.annotation.Transactional
 	public DonHang findById(long id) {
-		return donHangRepo.findById(id).get();
+		DonHang dh = donHangRepo.findById(id).orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
+		if (dh.getDanhSachChiTiet() != null) {
+			dh.getDanhSachChiTiet().size();
+		}
+		if (dh.getNguoiDat() != null && dh.getNguoiDat().getVaiTro() != null) {
+			dh.getNguoiDat().getVaiTro().size();
+		}
+		if (dh.getShipper() != null && dh.getShipper().getVaiTro() != null) {
+			dh.getShipper().getVaiTro().size();
+		}
+		return dh;
 	}
 
 	@Override
@@ -83,13 +119,27 @@ public class DonHangServiceImpl implements DonHangService {
 	public List<Object> layDonHangTheoThangVaNam() {
 		return donHangRepo.layDonHangTheoThangVaNam();
 	}
-	
+
 	@Override
+	@org.springframework.transaction.annotation.Transactional
 	public List<DonHang> getDonHangByNguoiDung(NguoiDung ng) {
-		return donHangRepo.findByNguoiDat(ng);
+		List<DonHang> list = donHangRepo.findByNguoiDat(ng);
+		for (DonHang dh : list) {
+			if (dh.getDanhSachChiTiet() != null) {
+				dh.getDanhSachChiTiet().size(); // Khởi tạo Lazy collection
+			}
+			if (dh.getNguoiDat() != null && dh.getNguoiDat().getVaiTro() != null) {
+				dh.getNguoiDat().getVaiTro().size();
+			}
+			if (dh.getShipper() != null && dh.getShipper().getVaiTro() != null) {
+				dh.getShipper().getVaiTro().size();
+			}
+		}
+		return list;
 	}
 
 	@Override
+	@org.springframework.transaction.annotation.Transactional
 	public Page<DonHang> findDonHangByShipper(SearchDonHangObject object, int page, int size, NguoiDung shipper) throws ParseException {
 		BooleanBuilder builder = new BooleanBuilder();
 
@@ -97,35 +147,46 @@ public class DonHangServiceImpl implements DonHangService {
 		String tuNgay = object.getTuNgay();
 		String denNgay = object.getDenNgay();
 		SimpleDateFormat formatDate = new SimpleDateFormat("dd-MM-yyyy");
-		
+
 		builder.and(QDonHang.donHang.shipper.eq(shipper));
 
-		if (!trangThaiDon.equals("")) {
+		if (hasValue(trangThaiDon)) {
 			builder.and(QDonHang.donHang.trangThaiDonHang.eq(trangThaiDon));
 		}
 
-		if (!tuNgay.equals("") && tuNgay != null) {
-			if (trangThaiDon.equals("Đang giao")) {
+		if (hasValue(tuNgay)) {
+			if ("Đang giao".equals(trangThaiDon)) {
 				builder.and(QDonHang.donHang.ngayGiaoHang.goe(formatDate.parse(tuNgay)));
 			} else { // hoàn thành
 				builder.and(QDonHang.donHang.ngayNhanHang.goe(formatDate.parse(tuNgay)));
 			}
 		}
 
-		if (!denNgay.equals("") && denNgay != null) {
-			if (trangThaiDon.equals("Đang giao")) {
+		if (hasValue(denNgay)) {
+			if ("Đang giao".equals(trangThaiDon)) {
 				builder.and(QDonHang.donHang.ngayGiaoHang.loe(formatDate.parse(denNgay)));
 			} else { // hoàn thành
 				builder.and(QDonHang.donHang.ngayNhanHang.loe(formatDate.parse(denNgay)));
 			}
 		}
 
-		return donHangRepo.findAll(builder, PageRequest.of(page - 1, size));
+		Page<DonHang> pageResult = donHangRepo.findAll(builder, PageRequest.of(page - 1, size));
+		for (DonHang dh : pageResult) {
+			if (dh.getDanhSachChiTiet() != null) {
+				dh.getDanhSachChiTiet().size(); // Khởi tạo Lazy collection
+			}
+			if (dh.getNguoiDat() != null && dh.getNguoiDat().getVaiTro() != null) {
+				dh.getNguoiDat().getVaiTro().size();
+			}
+			if (dh.getShipper() != null && dh.getShipper().getVaiTro() != null) {
+				dh.getShipper().getVaiTro().size();
+			}
+		}
+		return pageResult;
 	}
 
 	@Override
 	public int countByTrangThaiDonHang(String trangThaiDonHang) {
 		return donHangRepo.countByTrangThaiDonHang(trangThaiDonHang);
 	}
-
 }

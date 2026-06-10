@@ -13,8 +13,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
+@SuppressWarnings({"unused", "JpaDataSourceORMInspection", "SpellCheckingInspection"})
 public class SanPham {
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private long id;
@@ -31,7 +32,7 @@ public class SanPham {
 	private String soKM;
 	private String mauXe;
 	private String soChoNgoi;
-	
+
 	@Transient
 	@JsonIgnore
 	private MultipartFile hinhAnh;
@@ -43,7 +44,7 @@ public class SanPham {
 	@ManyToOne
 	@JoinColumn(name = "ma_hang_sx")
 	private HangSanXuat hangSanXuat;
-	
+
 	public String getTenSanPham() {
 		return tenSanPham;
 	}
@@ -51,7 +52,7 @@ public class SanPham {
 	public void setTenSanPham(String tenSanPham) {
 		this.tenSanPham = tenSanPham;
 	}
-	
+
 	public long getDonGia() {
 		return donGia;
 	}
@@ -75,7 +76,7 @@ public class SanPham {
 	public void setDonViBan(int donViBan) {
 		this.donViBan = donViBan;
 	}
-	
+
 	public String getThongTinBaoHanh() {
 		return thongTinBaoHanh;
 	}
@@ -91,7 +92,7 @@ public class SanPham {
 	public void setThongTinChung(String thongTinChung) {
 		this.thongTinChung = thongTinChung;
 	}
-	
+
 	public String getXuatSu() {
 		return xuatSu;
 	}
@@ -99,7 +100,7 @@ public class SanPham {
 	public void setXuatSu(String xuatSu) {
 		this.xuatSu = xuatSu;
 	}
-	
+
 	public String getKieuDang() {
 		return kieuDang;
 	}
@@ -112,7 +113,6 @@ public class SanPham {
 		this.id = id;
 	}
 
-	
 	public void setKieuDang(String kieuDang) {
 		this.kieuDang = kieuDang;
 	}
@@ -148,7 +148,7 @@ public class SanPham {
 	public void setSoChoNgoi(String soChoNgoi) {
 		this.soChoNgoi = soChoNgoi;
 	}
-	
+
 	public DanhMuc getDanhMuc() {
 		return danhMuc;
 	}
@@ -156,7 +156,7 @@ public class SanPham {
 	public void setDanhMuc(DanhMuc danhMuc) {
 		this.danhMuc = danhMuc;
 	}
-	
+
 	public HangSanXuat getHangSanXuat() {
 		return hangSanXuat;
 	}
@@ -164,7 +164,7 @@ public class SanPham {
 	public void setHangSanXuat(HangSanXuat hangSanXuat) {
 		this.hangSanXuat = hangSanXuat;
 	}
-	
+
 	public MultipartFile getHinhAnh() {
 		return hinhAnh;
 	}
@@ -172,5 +172,4 @@ public class SanPham {
 	public void setHinhAnh(MultipartFile hinhAnh) {
 		this.hinhAnh = hinhAnh;
 	}
-
 }

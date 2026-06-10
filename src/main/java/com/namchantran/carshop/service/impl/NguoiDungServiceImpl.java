@@ -72,7 +72,13 @@ public class NguoiDungServiceImpl implements NguoiDungService {
 	// CHUẨN HÓA PHÂN TRANG: Ghi đè chính xác hàm dùng Pageable từ Interface NguoiDungService
 	@Override
 	public Page<NguoiDung> getNguoiDungByVaiTro(Set<VaiTro> vaiTro, Pageable pageable) {
-		return nguoiDungRepo.findByVaiTroIn(vaiTro, pageable);
+		Page<NguoiDung> pageResult = nguoiDungRepo.findByVaiTroIn(vaiTro, pageable);
+		for (NguoiDung nd : pageResult) {
+			if (nd.getVaiTro() != null) {
+				nd.getVaiTro().size();
+			}
+		}
+		return pageResult;
 	}
 
 	@Override

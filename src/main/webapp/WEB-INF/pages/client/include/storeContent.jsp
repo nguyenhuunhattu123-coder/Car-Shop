@@ -33,8 +33,8 @@
                     <div class="section group">
                         <c:forEach var="sanpham" items="${list}" varStatus="loop">
                             <div class="grid_1_of_4 images_1_of_4 products-info" style=" width: 232px; height: 400px;">
-                                <a href="/sp?id=${sanpham.id}">
-                                    <img style="width: 225px; height: 230px" src="/resources/images/${sanpham.id}.png">
+                                <a href="<c:url value='/sp?id=${sanpham.id}'/>">
+                                    <img style="width: 225px; height: 230px" src="<c:url value='/img/${sanpham.id}.png'/>">
                                     <h3 style="font-weight: bold; height: 44px">${sanpham.tenSanPham}</h3>
                                 </a>
                                 <h3 class="changeToVND">${sanpham.donGia}</h3>
@@ -53,7 +53,7 @@
                 <c:if test="${not empty list}">
                     <div class="paging">
                         <c:if test="${currentPage != 1}">
-                            <a href="/store?page=${currentPage-1}&range=${range}&brand=${brand}&manufactor=${manufactor}&soChoNgoi=${soChoNgoi}">Back</a>
+                            <a href="<c:url value='/store?page=${currentPage-1}&range=${range}&brand=${brand}&manufactor=${manufactor}&soChoNgoi=${soChoNgoi}'/>">Back</a>
                         </c:if>
 
                         <c:forEach var="pag" items="${pageList}">
@@ -61,12 +61,12 @@
                                 <a class="current">${pag}</a>
                             </c:if>
                             <c:if test="${currentPage != pag}">
-                                <a href="/store?page=${pag}&range=${range}&brand=${brand}&manufactor=${manufactor}&soChoNgoi=${soChoNgoi}">${pag}</a>
+                                <a href="<c:url value='/store?page=${pag}&range=${range}&brand=${brand}&manufactor=${manufactor}&soChoNgoi=${soChoNgoi}'/>">${pag}</a>
                             </c:if>
                         </c:forEach>
 
                         <c:if test="${currentPage != totalPage}">
-                            <a href="/store?page=${currentPage+1}&range=${range}&brand=${brand}&manufactor=${manufactor}&soChoNgoi=${soChoNgoi}">Next</a>
+                            <a href="<c:url value='/store?page=${currentPage+1}&range=${range}&brand=${brand}&manufactor=${manufactor}&soChoNgoi=${soChoNgoi}'/>">Next</a>
                         </c:if>
                     </div>
                 </c:if>
@@ -74,7 +74,7 @@
 
             <div class="content-sidebar">
                 <h4>Lọc sản phẩm</h4>
-                <form action="/store" method="GET">
+                <form action="<c:url value='/store'/>" method="GET">
                     <p>Mức giá</p>
                     <div class="select-range">
                         <select name="range" class="form-control">

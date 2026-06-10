@@ -24,33 +24,35 @@ public class SimpleAuthenticationSuccessHandler implements AuthenticationSuccess
 			Authentication authentication) throws IOException, ServletException {
 
 		Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
-		authorities.forEach(authority -> {
-			// nếu quyền có vai trò user, chuyển đến trang "/" nếu login thành công
-			if (authority.getAuthority().equals("ROLE_MEMBER")) {
-				try {
-					redirectStrategy.sendRedirect(request, response, "/");
-				} catch (Exception e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-			} else if (authority.getAuthority().contains("ROLE_ADMIN")) {
-				try {
-					redirectStrategy.sendRedirect(request, response, "/admin");
-				} catch (Exception e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
+
+		boolean isAdmin = false;
+		boolean isShipper = false;
+		boolean isMember = false;
+
+		for (GrantedAuthority authority : authorities) {
+			if (authority.getAuthority().contains("ROLE_ADMIN")) {
+				isAdmin = true;
+				break;
 			} else if (authority.getAuthority().equals("ROLE_SHIPPER")) {
-				try {
-					redirectStrategy.sendRedirect(request, response, "/shipper");
-				} catch (Exception e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
+				isShipper = true;
+			} else if (authority.getAuthority().equals("ROLE_MEMBER")) {
+				isMember = true;
+			}
+		}
+
+		try {
+			if (isAdmin) {
+				redirectStrategy.sendRedirect(request, response, "/admin");
+			} else if (isShipper) {
+				redirectStrategy.sendRedirect(request, response, "/shipper");
+			} else if (isMember) {
+				redirectStrategy.sendRedirect(request, response, "/");
 			} else {
 				throw new IllegalStateException();
 			}
-		});
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 
 	}
 

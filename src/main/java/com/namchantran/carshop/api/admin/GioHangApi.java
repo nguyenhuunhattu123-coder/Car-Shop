@@ -27,16 +27,22 @@ import com.namchantran.carshop.service.SanPhamService;
 @RestController
 @RequestMapping("api/gio-hang")
 @SessionAttributes("loggedInUser")
+@SuppressWarnings({"DuplicatedCode", "SpellCheckingInspection", "unused"})
 public class GioHangApi {
 
+	private final NguoiDungService nguoiDungService;
+	private final GioHangService gioHangService;
+	private final SanPhamService sanPhamService;
+	private final ChiMucGioHangService chiMucGioHangService;
+
 	@Autowired
-	private NguoiDungService nguoiDungService;
-	@Autowired
-	private GioHangService gioHangService;
-	@Autowired
-	private SanPhamService sanPhamService;
-	@Autowired
-	private ChiMucGioHangService chiMucGioHangService;
+	public GioHangApi(NguoiDungService nguoiDungService, GioHangService gioHangService,
+	                  SanPhamService sanPhamService, ChiMucGioHangService chiMucGioHangService) {
+		this.nguoiDungService = nguoiDungService;
+		this.gioHangService = gioHangService;
+		this.sanPhamService = sanPhamService;
+		this.chiMucGioHangService = chiMucGioHangService;
+	}
 
 	@ModelAttribute("loggedInUser")
 	public NguoiDung loggedInUser() {
@@ -47,7 +53,6 @@ public class GioHangApi {
 		return null;
 	}
 
-	// Sửa hàm lấy user an toàn để chống lỗi NullPointerException
 	public NguoiDung getSessionUser(HttpServletRequest request) {
 		NguoiDung user = (NguoiDung) request.getSession().getAttribute("loggedInUser");
 		if (user == null) {
@@ -73,19 +78,17 @@ public class GioHangApi {
 		NguoiDung currentUser = getSessionUser(request);
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-		// Sửa logic so sánh chuỗi anonymousUser chuẩn Java
 		if (auth == null || !auth.isAuthenticated() || auth.getPrincipal().toString().equals("anonymousUser")) {
-			// Sử dụng cookie để lưu đối với khách vãng lai
-			Cookie clientCookies[] = request.getCookies();
+			Cookie[] clientCookies = request.getCookies();
 			boolean found = false;
 
 			if (clientCookies != null) {
-				for (int i = 0; i < clientCookies.length; i++) {
-					if (clientCookies[i].getName().equals(id)) {
-						clientCookies[i].setValue(Integer.toString(Integer.parseInt(clientCookies[i].getValue()) + 1));
-						clientCookies[i].setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath()); // Sửa lỗi path động
-						clientCookies[i].setMaxAge(60 * 60 * 24 * 7);
-						response.addCookie(clientCookies[i]);
+				for (Cookie cookie : clientCookies) {
+					if (cookie.getName().equals(id)) {
+						cookie.setValue(Integer.toString(Integer.parseInt(cookie.getValue()) + 1));
+						cookie.setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath());
+						cookie.setMaxAge(60 * 60 * 24 * 7);
+						response.addCookie(cookie);
 						found = true;
 						break;
 					}
@@ -99,7 +102,6 @@ public class GioHangApi {
 				response.addCookie(c);
 			}
 		} else {
-			// Sử dụng database để lưu đối với thành viên đã đăng nhập
 			if (currentUser == null) {
 				ro.setStatus("false");
 				return ro;
@@ -117,9 +119,9 @@ public class GioHangApi {
 				c = new ChiMucGioHang();
 				c.setGioHang(g);
 				c.setSanPham(sp);
-				c.setSo_luong(1);
+				c.setSoLuong(1);
 			} else {
-				c.setSo_luong(c.getSo_luong() + 1);
+				c.setSoLuong(c.getSoLuong() + 1);
 			}
 			chiMucGioHangService.saveChiMucGiohang(c);
 		}
@@ -134,14 +136,14 @@ public class GioHangApi {
 		ResponseObject ro = new ResponseObject();
 
 		if (auth == null || !auth.isAuthenticated() || auth.getPrincipal().toString().equals("anonymousUser")) {
-			Cookie clientCookies[] = request.getCookies();
+			Cookie[] clientCookies = request.getCookies();
 			if (clientCookies != null) {
-				for (int i = 0; i < clientCookies.length; i++) {
-					if (clientCookies[i].getName().equals(id)) {
-						clientCookies[i].setValue(value);
-						clientCookies[i].setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath());
-						clientCookies[i].setMaxAge(60 * 60 * 24 * 7);
-						response.addCookie(clientCookies[i]);
+				for (Cookie cookie : clientCookies) {
+					if (cookie.getName().equals(id)) {
+						cookie.setValue(value);
+						cookie.setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath());
+						cookie.setMaxAge(60 * 60 * 24 * 7);
+						response.addCookie(cookie);
 						break;
 					}
 				}
@@ -151,7 +153,7 @@ public class GioHangApi {
 			SanPham sp = sanPhamService.getSanPhamById(Long.parseLong(id));
 			ChiMucGioHang c = chiMucGioHangService.getChiMucGioHangBySanPhamAndGioHang(sp, g);
 			if (c != null) {
-				c.setSo_luong(Integer.parseInt(value));
+				c.setSoLuong(Integer.parseInt(value));
 				chiMucGioHangService.saveChiMucGiohang(c);
 			}
 		}
@@ -166,13 +168,13 @@ public class GioHangApi {
 		ResponseObject ro = new ResponseObject();
 
 		if (auth == null || !auth.isAuthenticated() || auth.getPrincipal().toString().equals("anonymousUser")) {
-			Cookie clientCookies[] = request.getCookies();
+			Cookie[] clientCookies = request.getCookies();
 			if (clientCookies != null) {
-				for (int i = 0; i < clientCookies.length; i++) {
-					if (clientCookies[i].getName().equals(id)) {
-						clientCookies[i].setMaxAge(0); // Xóa cookie
-						clientCookies[i].setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath());
-						response.addCookie(clientCookies[i]);
+				for (Cookie cookie : clientCookies) {
+					if (cookie.getName().equals(id)) {
+						cookie.setMaxAge(0);
+						cookie.setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath());
+						response.addCookie(cookie);
 						break;
 					}
 				}

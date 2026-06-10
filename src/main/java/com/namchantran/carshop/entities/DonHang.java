@@ -16,6 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 @Entity
+@SuppressWarnings({"unused", "JpaDataSourceORMInspection"})
 public class DonHang {
 
 	@Id
@@ -44,11 +45,13 @@ public class DonHang {
 	private String trangThaiDonHang;
 	private String ghiChu;
 
-	@ManyToOne(optional = true)
+	// FIX: Loại bỏ optional = true vì đây là giá trị mặc định thừa
+	@ManyToOne
 	@JoinColumn(name = "ma_nguoi_dat")
 	private NguoiDung nguoiDat;
 
-	@ManyToOne(optional = true)
+	// FIX: Loại bỏ optional = true vì đây là giá trị mặc định thừa
+	@ManyToOne
 	@JoinColumn(name = "ma_shipper")
 	private NguoiDung shipper;
 
@@ -159,7 +162,5 @@ public class DonHang {
 	}
 
 	public DonHang() {
-		// TODO Auto-generated constructor stub
 	}
-
 }

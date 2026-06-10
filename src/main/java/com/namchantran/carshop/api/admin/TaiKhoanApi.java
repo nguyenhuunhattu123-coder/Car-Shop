@@ -42,9 +42,12 @@ public class TaiKhoanApi {
 
 	// Lấy danh sách người dùng theo vai trò (Đồng bộ cấu trúc Pageable chuẩn với Service)
 	@GetMapping("/all")
-	public Page<NguoiDung> getNguoiDungByVaiTro(@RequestParam("tenVaiTro") String tenVaiTro,
+	public Page<NguoiDung> getNguoiDungByVaiTro(@RequestParam(value = "tenVaiTro", required = false) String tenVaiTro,
 	                                            @RequestParam(defaultValue = "1") int page) {
 		Set<VaiTro> vaiTro = new HashSet<>();
+		if (tenVaiTro == null || tenVaiTro.isEmpty()) {
+			tenVaiTro = "ROLE_ADMIN";
+		}
 		VaiTro vt = vaiTroService.findByTenVaiTro(tenVaiTro);
 
 		if (vt != null) {

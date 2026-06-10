@@ -16,11 +16,11 @@ $(document).ready(function() {
 					var sum = 0;
 					if(donHang.trangThaiDonHang == "Hoàn thành" || donHang.trangThaiDonHang == "Chờ duyệt" ){
 						$.each(donHang.danhSachChiTiet, function(i, chiTiet){
-							sum += chiTiet.donGia * chiTiet.soLuongNhanHang;
+							sum += chiTiet.donGia;
 						});
 					} else {
 						$.each(donHang.danhSachChiTiet, function(i, chiTiet){
-							sum += chiTiet.donGia * chiTiet.soLuongDat;
+							sum += chiTiet.donGia;
 						});
 					}
 					var donHangRow = '<tr>' +
@@ -96,7 +96,7 @@ $(document).ready(function() {
 				// tính giá trị đơn hàng
 			 var sum = 0;
 				$.each(donHang.danhSachChiTiet, function(i, chiTiet){
-					sum += chiTiet.donGia * chiTiet.soLuong;
+					sum += chiTiet.donGia ;
 			 });
 							  
 			 var donHangRow = '<tr>' +
@@ -178,9 +178,9 @@ $(document).ready(function() {
 				
                 if(check){
 				    chiTietRow += '<td>' + chiTiet.soLuongNhanHang + '</td>';
-				    sum += chiTiet.donGia * chiTiet.soLuongNhanHang;
+				    sum += chiTiet.donGia;
 			    } else {
-                    sum += chiTiet.donGia * chiTiet.soLuongDat;
+                    sum += chiTiet.donGia;
 			    }
 				
 				 $('.chiTietTable tbody').append(chiTietRow);
@@ -223,7 +223,7 @@ $(document).ready(function() {
 	    	  });		
 			var sum = 0;
 			$.each(donHang.danhSachChiTiet, function(i, chiTiet){
-				sum += chiTiet.donGia * chiTiet.soLuongDat;
+				sum += chiTiet.donGia;
 			});
 			$("#tongTienCapNhat").text("Tổng : "+ sum);
 		});
@@ -235,9 +235,10 @@ $(document).ready(function() {
 		  var table = $(".chiTietCapNhatTable tbody");
 		  sum  = 0;
      	  table.find('tr').each(function (i) {
-		      donGia = $(this).find("td:eq(2)").text();
-              soLuongCapNhat = $(this).find("td:eq(4) input[type='number']").val();
-		      sum += donGia * soLuongCapNhat;
+		      donGia = parseFloat($(this).find("td:eq(2)").text());
+              soLuongDat = parseInt($(this).find("td:eq(3)").text());
+              soLuongCapNhat = parseInt($(this).find("td:eq(4) input[type='number']").val());
+		      sum += (donGia / soLuongDat) * soLuongCapNhat;
 		    });
           $("#tongTienCapNhat").text("Tổng : "+ sum);
 

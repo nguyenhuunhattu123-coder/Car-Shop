@@ -16,8 +16,8 @@ import org.springframework.stereotype.Service;
 
 import com.namchantran.carshop.dto.SanPhamDto;
 import com.namchantran.carshop.dto.SearchSanPhamObject;
-import com.namchantran.carshop.entities.QSanPham;
 import com.namchantran.carshop.entities.SanPham;
+import com.namchantran.carshop.entities.QSanPham; // FIX: Giải quyết triệt để lỗi Cannot resolve symbol
 import com.namchantran.carshop.repository.DanhMucRepository;
 import com.namchantran.carshop.repository.HangSanXuatRepository;
 import com.namchantran.carshop.repository.SanPhamRepository;
@@ -30,20 +30,29 @@ public class SanPhamServiceImpl implements SanPhamService {
 
 	private static final Logger log = LoggerFactory.getLogger(SanPhamServiceImpl.class);
 
-	@Autowired
-	private SanPhamRepository sanPhamRepo;
+
+	private final SanPhamRepository sanPhamRepo;
+	private final DanhMucRepository danhMucRepo;
+	private final HangSanXuatRepository hangSanXuatRepo;
 
 	@Autowired
-	private DanhMucRepository danhMucRepo;
-
-	@Autowired
-	private HangSanXuatRepository hangSanXuatRepo;
+	public SanPhamServiceImpl(SanPhamRepository sanPhamRepo,
+	                          DanhMucRepository danhMucRepo,
+	                          HangSanXuatRepository hangSanXuatRepo) {
+		this.sanPhamRepo = sanPhamRepo;
+		this.danhMucRepo = danhMucRepo;
+		this.hangSanXuatRepo = hangSanXuatRepo;
+	}
 
 	// ----------------------------------------------------------------
-	// Helper: lọc theo mức giá – tái sử dụng thay vì copy-paste
+	// Helpers: Các hàm hỗ trợ tối ưu và tái sử dụng mã nguồn
 	// ----------------------------------------------------------------
+	private boolean hasValue(String s) {
+		return s != null && !s.isEmpty();
+	}
+
 	private void applyPriceFilter(BooleanBuilder builder, String price) {
-		if (price == null || price.isEmpty()) return;
+		if (!hasValue(price)) return;
 		switch (price) {
 			case "duoi-200-trieu":
 				builder.and(QSanPham.sanPham.donGia.lt(200_000_000L));
@@ -65,15 +74,19 @@ public class SanPhamServiceImpl implements SanPhamService {
 		}
 	}
 
-	// ----------------------------------------------------------------
-	// Helper: kiểm tra chuỗi có giá trị thực không (không null, không rỗng)
-	// ----------------------------------------------------------------
-	private boolean hasValue(String s) {
-		return s != null && !s.isEmpty();
+	// FIX: Giải quyết lỗi trùng lặp mã nguồn (Duplicated code fragment) và Redundant length check
+	private void applyKeywordFilter(BooleanBuilder builder, String[] keywords) {
+		if (keywords != null) {
+			for (String kw : keywords) {
+				if (hasValue(kw)) {
+					builder.and(QSanPham.sanPham.tenSanPham.like("%" + kw + "%"));
+				}
+			}
+		}
 	}
 
 	// ----------------------------------------------------------------
-	// Chuyển SanPhamDto → SanPham entity
+	// Nghiệp vụ chuyển đổi và lưu trữ xử lý dữ liệu
 	// ----------------------------------------------------------------
 	public SanPham convertFromSanPhamDto(SanPhamDto dto) {
 		SanPham sanPham = new SanPham();
@@ -82,7 +95,6 @@ public class SanPhamServiceImpl implements SanPhamService {
 		}
 		sanPham.setTenSanPham(dto.getTenSanPham());
 		sanPham.setHopSo(dto.getHopSo());
-		// Dùng orElseThrow để báo lỗi rõ ràng thay vì .get() ném NoSuchElementException
 		sanPham.setDanhMuc(danhMucRepo.findById(dto.getDanhMucId())
 				.orElseThrow(() -> new RuntimeException("Danh mục không tồn tại: " + dto.getDanhMucId())));
 		sanPham.setHangSanXuat(hangSanXuatRepo.findById(dto.getNhaSXId())
@@ -122,30 +134,24 @@ public class SanPhamServiceImpl implements SanPhamService {
 				.orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại: " + id));
 	}
 
-	// ----------------------------------------------------------------
-	// Lọc sản phẩm cho trang Store (Admin)
-	// ----------------------------------------------------------------
 	@Override
 	public Page<SanPham> getAllSanPhamByFilter(SearchSanPhamObject object, int page, int limit) {
 		BooleanBuilder builder = new BooleanBuilder();
 
-		// Sắp xếp theo giá
 		Sort sort = Sort.by(Direction.ASC, "donGia");
 		if ("desc".equals(object.getSapXepTheoGia())) {
 			sort = Sort.by(Direction.DESC, "donGia");
 		}
 
-		// FIX: null check TRƯỚC khi gọi .equals()
-		if (object.getDanhMucId() != null && !object.getDanhMucId().equals("")) {
+		// FIX: Thay thế equals("") bằng helper hasValue() tối ưu gọn gàng
+		if (hasValue(object.getDanhMucId())) {
 			builder.and(QSanPham.sanPham.danhMuc
-					.eq(danhMucRepo.findById(Long.parseLong(object.getDanhMucId()))
-							.orElse(null)));
+					.eq(danhMucRepo.findById(Long.parseLong(object.getDanhMucId())).orElse(null)));
 		}
 
-		if (object.getHangSXId() != null && !object.getHangSXId().equals("")) {
+		if (hasValue(object.getHangSXId())) {
 			builder.and(QSanPham.sanPham.hangSanXuat
-					.eq(hangSanXuatRepo.findById(Long.parseLong(object.getHangSXId()))
-							.orElse(null)));
+					.eq(hangSanXuatRepo.findById(Long.parseLong(object.getHangSXId())).orElse(null)));
 		}
 
 		applyPriceFilter(builder, object.getDonGia());
@@ -158,51 +164,29 @@ public class SanPhamServiceImpl implements SanPhamService {
 		return sanPhamRepo.findFirst12ByDanhMucTenDanhMucContainingIgnoreCaseOrderByIdDesc("Ô tô");
 	}
 
-	// ----------------------------------------------------------------
-	// Tìm kiếm sản phẩm không phân trang
-	// ----------------------------------------------------------------
 	public Iterable<SanPham> getSanPhamByTenSanPhamWithoutPaginate(SearchSanPhamObject object) {
 		BooleanBuilder builder = new BooleanBuilder();
-		String[] keywords = object.getKeyword();
 
-		if (keywords != null && keywords.length > 0) {
-			for (String kw : keywords) {
-				if (hasValue(kw)) {
-					builder.and(QSanPham.sanPham.tenSanPham.like("%" + kw + "%"));
-				}
-			}
-		}
-
+		applyKeywordFilter(builder, object.getKeyword());
 		applyPriceFilter(builder, object.getDonGia());
 
 		return sanPhamRepo.findAll(builder);
 	}
 
-	// ----------------------------------------------------------------
-	// Tìm kiếm sản phẩm có phân trang (Client search)
-	// ----------------------------------------------------------------
 	@Override
 	public Page<SanPham> getSanPhamByTenSanPham(SearchSanPhamObject object, int page, int resultPerPage) {
 		BooleanBuilder builder = new BooleanBuilder();
-		String[] keywords = object.getKeyword();
 		String sort = object.getSort();
 		String brand = object.getBrand();
 		String manufactor = object.getManufactor();
 
-		if (keywords != null && keywords.length > 0) {
-			for (String kw : keywords) {
-				if (hasValue(kw)) {
-					builder.and(QSanPham.sanPham.tenSanPham.like("%" + kw + "%"));
-				}
-			}
-		}
-
+		applyKeywordFilter(builder, object.getKeyword());
 		applyPriceFilter(builder, object.getDonGia());
 
-		if (hasValue(brand) && brand.length() > 1) {
+		if (hasValue(brand)) {
 			builder.and(QSanPham.sanPham.danhMuc.tenDanhMuc.eq(brand));
 		}
-		if (hasValue(manufactor) && manufactor.length() > 1) {
+		if (hasValue(manufactor)) {
 			builder.and(QSanPham.sanPham.hangSanXuat.tenHangSanXuat.eq(manufactor));
 		}
 
@@ -249,20 +233,19 @@ public class SanPhamServiceImpl implements SanPhamService {
 
 		applyPriceFilter(builder, object.getDonGia());
 
-		// FIX: dùng hasValue() thay vì .length() > 1 để tránh NullPointerException
-		if (hasValue(brand) && brand.length() > 1) {
+		if (hasValue(brand)) {
 			builder.and(QSanPham.sanPham.danhMuc.tenDanhMuc.eq(brand));
 		}
-		if (hasValue(manufactor) && manufactor.length() > 1) {
+		if (hasValue(manufactor)) {
 			builder.and(QSanPham.sanPham.hangSanXuat.tenHangSanXuat.eq(manufactor));
 		}
-		if (hasValue(kieuDang) && kieuDang.length() > 1) {
+		if (hasValue(kieuDang)) {
 			builder.and(QSanPham.sanPham.kieuDang.like("%" + kieuDang + "%"));
 		}
-		if (hasValue(soKM) && soKM.length() > 1) {
+		if (hasValue(soKM)) {
 			builder.and(QSanPham.sanPham.soKM.like("%" + soKM + "%"));
 		}
-		if (hasValue(soChoNgoi) && soChoNgoi.length() > 1) {
+		if (hasValue(soChoNgoi)) {
 			builder.and(QSanPham.sanPham.soChoNgoi.eq(soChoNgoi));
 		}
 

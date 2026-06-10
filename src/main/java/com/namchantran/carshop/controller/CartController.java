@@ -30,19 +30,22 @@ import com.namchantran.carshop.service.SanPhamService;
 
 @Controller
 @SessionAttributes("loggedInUser")
+@SuppressWarnings({"SpringMVCViewInspection", "DuplicatedCode", "SpellCheckingInspection"})
 public class CartController {
 
-	@Autowired
-	private SanPhamService sanPhamService;
+	private final SanPhamService sanPhamService;
+	private final NguoiDungService nguoiDungService;
+	private final GioHangService gioHangService;
+	private final ChiMucGioHangService chiMucGioHangService;
 
 	@Autowired
-	private NguoiDungService nguoiDungService;
-
-	@Autowired
-	private GioHangService gioHangService;
-
-	@Autowired
-	private ChiMucGioHangService chiMucGioHangService;
+	public CartController(SanPhamService sanPhamService, NguoiDungService nguoiDungService,
+	                      GioHangService gioHangService, ChiMucGioHangService chiMucGioHangService) {
+		this.sanPhamService = sanPhamService;
+		this.nguoiDungService = nguoiDungService;
+		this.gioHangService = gioHangService;
+		this.chiMucGioHangService = chiMucGioHangService;
+	}
 
 	@ModelAttribute("loggedInUser")
 	public NguoiDung loggedInUser() {
@@ -65,21 +68,18 @@ public class CartController {
 		NguoiDung currentUser = getSessionUser(res);
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-		// Chuẩn hóa tên biến chính tả từ 'quanity' -> 'quantity'
-		Map<Long, String> quantity = new HashMap<Long, String>();
-		List<SanPham> listsp = new ArrayList<SanPham>();
+		Map<Long, String> quantity = new HashMap<>();
+		List<SanPham> listsp = new ArrayList<>();
 
-		// FIX LỖI: Kiểm tra trạng thái đăng nhập an toàn bằng equals() và check đối tượng người dùng cụ thể
 		if (auth == null || !auth.isAuthenticated() || auth.getName().equals("anonymousUser") || currentUser == null) {
-			// Lấy dữ liệu từ Cookie dành cho khách vãng lai
-			Cookie cl[] = res.getCookies();
-			Set<Long> idList = new HashSet<Long>();
+			Cookie[] cl = res.getCookies();
+			Set<Long> idList = new HashSet<>();
 
-			if (cl != null) { // FIX LỖI: Kiểm tra null đề phòng trình duyệt chưa có cookie nào
-				for (int i = 0; i < cl.length; i++) {
-					if (cl[i].getName().matches("[0-9]+")) {
-						idList.add(Long.parseLong(cl[i].getName()));
-						quantity.put(Long.parseLong(cl[i].getName()), cl[i].getValue());
+			if (cl != null) {
+				for (Cookie cookie : cl) {
+					if (cookie.getName().matches("[0-9]+")) {
+						idList.add(Long.parseLong(cookie.getName()));
+						quantity.put(Long.parseLong(cookie.getName()), cookie.getValue());
 					}
 				}
 			}
@@ -88,14 +88,13 @@ public class CartController {
 				listsp = sanPhamService.getAllSanPhamByList(idList);
 			}
 		} else {
-			// Lấy dữ liệu từ Database dành cho thành viên đã đăng nhập thành công
 			GioHang g = gioHangService.getGioHangByNguoiDung(currentUser);
 			if (g != null) {
 				List<ChiMucGioHang> listchimuc = chiMucGioHangService.getChiMucGioHangByGioHang(g);
 				if (listchimuc != null) {
 					for (ChiMucGioHang c : listchimuc) {
 						listsp.add(c.getSanPham());
-						quantity.put(c.getSanPham().getId(), Integer.toString(c.getSo_luong()));
+						quantity.put(c.getSanPham().getId(), Integer.toString(c.getSoLuong()));
 					}
 				}
 			}
@@ -103,7 +102,7 @@ public class CartController {
 
 		model.addAttribute("checkEmpty", listsp.size());
 		model.addAttribute("cart", listsp);
-		model.addAttribute("quanity", quantity); // Giữ nguyên key "quanity" đẩy ra View để không phải sửa file JSP/HTML
+		model.addAttribute("quanity", quantity);
 
 		return "client/cart";
 	}

@@ -115,8 +115,8 @@ public class ClientController {
 		obj.setSoKM(soKM);
 		obj.setSoChoNgoi(soChoNgoi);
 
-		// FIX LỖI Ở ĐÂY: Sử dụng (page - 1) vì Spring Data JPA tính trang đầu tiên là trang số 0
-		Page<SanPham> list = sanPhamService.getSanPhamByBrand(obj, page - 1, 12);
+		// Gỡ bỏ `page - 1` ở đây vì trong SanPhamServiceImpl đã tự động trừ 1 rồi
+		Page<SanPham> list = sanPhamService.getSanPhamByBrand(obj, page, 12);
 
 		int totalPage = list.getTotalPages();
 		model.addAttribute("totalPage", totalPage);
